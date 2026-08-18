@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LABRI — Boletim {{ data_geracao }} ({{ hora_geracao }})</title>
+  <style>
+    /* ── Reset & Design Tokens ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-body: #f0f2f5;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #f8fafc;
+      --bg-sidebar: #1e293b;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border: #e2e8f0;
+      --border-hover: #cbd5e1;
+      --accent: #3b82f6;
+      --accent-dark: #1d4ed8;
+      --accent-light: #dbeafe;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --warning: #f59e0b;
+      --warning-bg: #fef3c7;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 25px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.05);
+      --shadow-glow: 0 0 20px rgba(59,130,246,0.15);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --gradient-header: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+      --dw-color: #0057b7;
+      --tc-color: #059669;
+      --bbc-color: #dc2626;
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-surface-hover: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+      --border: #334155;
+      --border-hover: #475569;
+      --accent-light: #1e3a5f;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow: 0 4px 6px rgba(0,0,0,0.3);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background: var(--bg-body);
+      min-height: 100vh;
+    }
+
+    /* ── Layout Principal ── */
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar de Navegação ── */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      color: #e2e8f0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition);
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-brand h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-brand p {
+      font-size: 11px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      font-weight: 600;
+    }
+
+    .sidebar-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #64748b;
+      padding: 20px 20px 8px;
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      padding: 0 8px;
+    }
+
+    .sidebar-nav li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all var(--transition);
+    }
+
+    .sidebar-nav li a:hover {
+      background: rgba(255,255,255,0.08);
+      color: #ffffff;
+    }
+
+    .sidebar-nav li a.active {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .sidebar-nav .nav-count {
+      margin-left: auto;
+      font-size: 11px;
+      background: rgba(255,255,255,0.12);
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    .sidebar-nav li a.active .nav-count {
+      background: rgba(255,255,255,0.25);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    /* ── Conteúdo Principal ── */
+    .main-content {
+      margin-left: 260px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* ── Header / Hero ── */
+    .header-hero {
+      background: var(--gradient-header);
+      color: #ffffff;
+      padding: 32px 40px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-hero::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-date {
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .header-date strong {
+      font-size: 20px;
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-header {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-header:hover {
+      background: rgba(255,255,255,0.25);
+      transform: translateY(-1px);
+    }
+
+    /* ── Stats Grid ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      transition: all var(--transition);
+    }
+
+    .stat-card:hover {
+      background: rgba(255,255,255,0.18);
+      transform: translateY(-2px);
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.8;
+      font-weight: 600;
+    }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-wrapper {
+      flex: 1;
+      min-width: 260px;
+      position: relative;
+    }
+
+    .search-wrapper input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: var(--bg-body);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .search-wrapper input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+
+    .search-wrapper .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ── Content Area ── */
+    .content-area {
+      padding: 28px 40px;
+    }
+
+    /* ── Section Header ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: var(--accent-light);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .section-count {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-body);
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .section-block {
+      margin-bottom: 40px;
+    }
+
+    /* ── News Card ── */
+    .news-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition);
+    }
+
+    .news-card:hover {
+      box-shadow: var(--shadow);
+      border-color: var(--border-hover);
+    }
+
+    .news-card.is-highlight {
+      border-left: 4px solid var(--accent);
+    }
+
+    .news-card.is-highlight .card-header {
+      background: linear-gradient(135deg, rgba(59,130,246,0.04) 0%, transparent 100%);
+    }
+
+    .card-header {
+      padding: 18px 22px 14px;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .card-header:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .card-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Source Badge */
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .source-dw              { background: var(--dw-color); }
+    .source-theconversation { background: var(--tc-color); }
+    .source-bbc             { background: var(--bbc-color); }
+    .source-outro           { background: #64748b; }
+
+    .tag-area {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .tag-datetime {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Score Ring */
+    .score-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .score-ring.score-high { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 3px 10px rgba(16,185,129,0.3); }
+    .score-ring.score-good { background: linear-gradient(135deg, #2563eb, #3b82f6); box-shadow: 0 3px 10px rgba(59,130,246,0.3); }
+    .score-ring.score-mid  { background: linear-gradient(135deg, #d97706, #f59e0b); box-shadow: 0 3px 10px rgba(245,158,11,0.3); }
+    .score-ring.score-low  { background: linear-gradient(135deg, #6b7280, #9ca3af); box-shadow: 0 3px 10px rgba(107,114,128,0.2); }
+
+    .score-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .score-label strong {
+      display: block;
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .card-event {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .card-event-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .card-link {
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color var(--transition);
+    }
+
+    .card-link:hover {
+      color: var(--accent-dark);
+      text-decoration: underline;
+    }
+
+    .expand-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px;
+      background: var(--bg-body);
+      border: none;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .expand-toggle:hover {
+      background: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .expand-toggle .arrow {
+      transition: transform var(--transition);
+      display: inline-block;
+    }
+
+    .news-card.expanded .expand-toggle .arrow {
+      transform: rotate(180deg);
+    }
+
+    /* ── Card Body (Expandable) ── */
+    .card-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .news-card.expanded .card-body {
+      max-height: 2000px;
+    }
+
+    .card-body-inner {
+      padding: 0 22px 20px;
+    }
+
+    /* ── Info Blocks ── */
+    .info-block {
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .info-block-summary {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-left: 4px solid #0284c7;
+    }
+
+    [data-theme="dark"] .info-block-summary {
+      background: rgba(14, 165, 233, 0.08);
+      border-color: rgba(14, 165, 233, 0.2);
+    }
+
+    .info-block-relevance {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-left: 4px solid #ea580c;
+    }
+
+    [data-theme="dark"] .info-block-relevance {
+      background: rgba(234, 88, 12, 0.08);
+      border-color: rgba(234, 88, 12, 0.2);
+    }
+
+    .info-block-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-block-summary .info-block-title { color: #0369a1; }
+    .info-block-relevance .info-block-title { color: #c2410c; }
+
+    [data-theme="dark"] .info-block-summary .info-block-title { color: #38bdf8; }
+    [data-theme="dark"] .info-block-relevance .info-block-title { color: #fb923c; }
+
+    .info-block p {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      text-align: justify;
+    }
+
+    .relevance-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .relevance-footer strong {
+      color: var(--text-primary);
+    }
+
+    .tag-inline {
+      font-size: 11px;
+      font-weight: 700;
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #ffedd5;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    [data-theme="dark"] .tag-inline {
+      background: rgba(234,88,12,0.15);
+      color: #fb923c;
+      border-color: rgba(234,88,12,0.25);
+    }
+
+    /* ── Criteria Table ── */
+    .criteria-table-wrap {
+      margin-top: 14px;
+    }
+
+    .criteria-table-header {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .criteria-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .criteria-table th,
+    .criteria-table td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .criteria-table tr:last-child td { border-bottom: none; }
+
+    .criteria-table th {
+      background: var(--bg-body);
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .criteria-table .col-name {
+      width: 28%;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .criteria-table .col-value {
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .criteria-table tbody tr {
+      transition: background var(--transition);
+    }
+
+    .criteria-table tbody tr:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    /* ── Nota Editorial ── */
+    .editorial-note {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-top: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .editorial-note h3 {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .editorial-note p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ── Footer ── */
+    .app-footer {
+      text-align: center;
+      padding: 32px 40px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    /* ── Mobile Toggle ── */
+    .mobile-menu-btn {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 200;
+      background: var(--bg-sidebar);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+      .mobile-menu-btn { display: block; }
+      .header-hero { padding: 24px 20px 20px; }
+      .toolbar { padding: 12px 20px; }
+      .content-area { padding: 20px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .card-top-meta { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ── Print ── */
+    @media print {
+      body { background: #fff; font-size: 10pt; }
+      .sidebar, .toolbar, .mobile-menu-btn, .expand-toggle, .header-actions { display: none !important; }
+      .main-content { margin-left: 0; }
+      .header-hero { background: #1e3a5f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .news-card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+      .card-body { max-height: none !important; }
+      .info-block { page-break-inside: avoid; }
+      @page { size: A4; margin: 12mm 10mm; }
+    }
+
+    /* ── Overlay ── */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 90;
+    }
+
+    .sidebar-overlay.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Macro: News Card -->
+  {% macro render_card(n, is_highlight=False) %}
+  <article class="news-card {% if is_highlight %}is-highlight{% endif %}"
+           data-veiculo="{{ n.fonte_id }}"
+           data-area="{{ n.area_jornalistica | lower }}"
+           data-search="{{ n.titulo | lower }} {{ n.acontecimento_central | lower }} {{ n.atores_principais | lower }} {{ n.resumo_factual | lower }}">
+
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-top-meta">
+        <div class="meta-tags">
+          <span class="source-badge source-{{ n.fonte_id }}">{{ n.badge_label }}</span>
+          <span class="tag-area">{{ n.tema_principal }}</span>
+          <span class="tag-datetime">{{ n.data }} · {{ n.horario }}</span>
+        </div>
+        <div class="score-container">
+          <div class="score-ring {% if n.nota_relevancia >= 9 %}score-high{% elif n.nota_relevancia >= 7 %}score-good{% elif n.nota_relevancia >= 5 %}score-mid{% else %}score-low{% endif %}">
+            {{ n.nota_relevancia }}
+          </div>
+          <div class="score-label">
+            <strong>#{{ n.ranking_posicao }}/{{ n.ranking_total }}</strong>
+            {{ n.classificacao_nota }}
+          </div>
+        </div>
+      </div>
+
+      <h3 class="card-title">{{ n.titulo }}</h3>
+      <div class="card-event">
+        <span class="card-event-icon">📌</span>
+        <span>{{ n.acontecimento_central }}</span>
+      </div>
+      <a class="card-link" href="{{ n.url }}" target="_blank" onclick="event.stopPropagation()">🔗 Ler matéria original →</a>
+    </div>
+
+    <div class="card-body">
+      <div class="card-body-inner">
+        <!-- Resumo Factual -->
+        <div class="info-block info-block-summary">
+          <div class="info-block-title">
+            <span>📋 Resumo Factual (5 Linhas)</span>
+          </div>
+          <p>{{ n.resumo_factual }}</p>
+        </div>
+
+        <!-- Justificativa de Relevância -->
+        <div class="info-block info-block-relevance">
+          <div class="info-block-title">
+            <span>⚖️ Justificativa de Relevância Diária</span>
+            <span class="tag-inline">Nota {{ n.nota_relevancia }}/10 · #{{ n.ranking_posicao }}</span>
+          </div>
+          <p>{{ n.justificativa_nota }}</p>
+          <div class="relevance-footer">
+            <span>Recomendação: <strong>{{ n.recomendacao }}</strong></span>
+            <span>Classificação: <strong>{{ n.classificacao_nota }}</strong></span>
+          </div>
+        </div>
+
+        <!-- Tabela de Critérios -->
+        <div class="criteria-table-wrap">
+          <div class="criteria-table-header">
+            <span>📊 Critérios de Avaliação Multidisciplinar</span>
+            <span>Ciclo de 24h</span>
+          </div>
+          <table class="criteria-table">
+            <thead>
+              <tr>
+                <th>Critério</th>
+                <th>Avaliação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-name">A. Impacto & Consequências</td>
+                <td class="col-value">
+                  <strong>Dimensões:</strong> {{ n.impactos_dimensoes }}<br>
+                  {{ n.impacto_avaliacao }}
+                </td>
+              </tr>
+              <tr>
+                <td class="col-name">B. Abrangência do Alcance</td>
+                <td class="col-value">{{ n.abrangencia_avaliacao }}</td>
+              </tr>
+              <tr>
+                <td class="col-name">C. Transbordamento</td>
+                <td class="col-value">
+                  <strong>Grau {{ n.transbordamento_grau }}:</strong> <em>{{ n.transbordamento_areas }}</em><br>
+                  {{ n.transbordamento_just }}
+                </td>
+              </tr>
+              <tr>
+                <td class="col-name">D. Valor Contextual</td>
+                <td class="col-value">{{ n.valor_contextual_avaliacao }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <button class="expand-toggle" onclick="toggleCard(this.closest('.news-card').querySelector('.card-header'))">
+      <span class="arrow">▼</span> Ver análise completa
+    </button>
+  </article>
+  {% endmacro %}
+
+  <!-- Mobile Menu Button -->
+  <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleSidebar()">☰</button>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <div class="app-layout">
+
+    <!-- ═══ Sidebar ═══ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <h1>LABRI</h1>
+        <p>Curadoria & Relevância</p>
+      </div>
+
+      <div class="sidebar-section-label">Navegação</div>
+      <ul class="sidebar-nav">
+        <li><a href="#secao-destaques" class="active" onclick="closeSidebarMobile()">⭐ Destaques <span class="nav-count">{{ destaques | length }}</span></a></li>
+      </ul>
+
+      <div class="sidebar-section-label">Editorias</div>
+      <ul class="sidebar-nav" id="sidebarEditorias">
+        {% for ed in editorias %}
+        <li><a href="#editoria-{{ ed.slug }}" onclick="closeSidebarMobile()">{{ ed.nome }} <span class="nav-count">{{ ed.qtd }}</span></a></li>
+        {% endfor %}
+      </ul>
+
+      <div class="sidebar-section-label">Filtro por Veículo</div>
+      <ul class="sidebar-nav" id="sidebarVeiculoFilter">
+        <li><a href="#" data-filter-veiculo="all" class="active" onclick="event.preventDefault(); filterByVeiculo('all', this)">Todos os Veículos</a></li>
+        <li><a href="#" data-filter-veiculo="dw" onclick="event.preventDefault(); filterByVeiculo('dw', this)">🔵 DW Brasil</a></li>
+        <li><a href="#" data-filter-veiculo="theconversation" onclick="event.preventDefault(); filterByVeiculo('theconversation', this)">🟢 The Conversation</a></li>
+        <li><a href="#" data-filter-veiculo="bbc" onclick="event.preventDefault(); filterByVeiculo('bbc', this)">🔴 BBC News Brasil</a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        {{ dia_semana }}, {{ data_geracao }}<br>
+        Gerado às {{ hora_geracao }}
+      </div>
+    </aside>
+
+    <!-- ═══ Main Content ═══ -->
+    <main class="main-content">
+
+      <!-- Header Hero -->
+      <div class="header-hero">
+        <div class="header-top-row">
+          <div class="header-date">
+            <strong>{{ dia_semana }}</strong>
+            {{ data_geracao }} · {{ hora_geracao }}
+          </div>
+          <div class="header-actions">
+            <button class="btn-header" onclick="toggleTheme()">🌙 Modo Escuro</button>
+            <button class="btn-header" onclick="expandAll()">📂 Expandir Tudo</button>
+            <button class="btn-header" onclick="window.print()">📥 Exportar PDF</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value">{{ total }}</div>
+            <div class="stat-label">Matérias Analisadas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">{{ estatisticas.media_nota }}</div>
+            <div class="stat-label">Nota Média do Dia</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">{{ estatisticas.distribuicao.destaques }}</div>
+            <div class="stat-label">Destaques (9-10)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">{{ estatisticas.distribuicao.alta }}</div>
+            <div class="stat-label">Alta Prioridade (7-8)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">{{ editorias | length }}</div>
+            <div class="stat-label">Editorias Cobertas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Pesquisar por título, atores, tema ou palavra-chave...">
+        </div>
+        <div class="filter-group" id="toolbarAreaFilter">
+          <span class="chip active" data-filter-area="all">Todas</span>
+          {% for ed in editorias %}
+          <span class="chip" data-filter-area="{{ ed.slug }}">{{ ed.nome }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-area">
+
+        <!-- Destaques -->
+        {% if destaques %}
+        <section class="section-block" id="secao-destaques">
+          <div class="section-header">
+            <div class="section-icon">⭐</div>
+            <span class="section-title">Destaques do Dia</span>
+            <span class="section-count">{{ destaques | length }} matéria(s)</span>
+          </div>
+          {% for n in destaques %}
+            {{ render_card(n, is_highlight=True) }}
+          {% endfor %}
+        </section>
+        {% endif %}
+
+        <!-- Editorias -->
+        {% for ed in editorias %}
+        <section class="section-block" id="editoria-{{ ed.slug }}" data-editoria-slug="{{ ed.slug }}">
+          <div class="section-header">
+            <div class="section-icon">📰</div>
+            <span class="section-title">{{ ed.nome }}</span>
+            <span class="section-count">{{ ed.qtd }} matéria(s)</span>
+          </div>
+          {% for n in ed.noticias %}
+            {{ render_card(n) }}
+          {% endfor %}
+        </section>
+        {% endfor %}
+
+        <!-- Nota Editorial -->
+        <section class="editorial-note">
+          <h3>📌 Nota Metodológica — Sistema de Relevância Diária (1 a 10)</h3>
+          <p>{{ nota_editorial | safe }}</p>
+        </section>
+
+        <footer class="app-footer">
+          <strong>LABRI</strong> · Sistema de Relevância Diária · Boletim gerado em {{ data_geracao }} às {{ hora_geracao }}<br>
+          As notas (1 a 10) e posições de ranking refletem a hierarquia comparativa das publicações das últimas 24h.
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══ JavaScript ═══ -->
+  <script>
+    // ── Card Expand/Collapse ──
+    function toggleCard(header) {
+      const card = header.closest('.news-card');
+      card.classList.toggle('expanded');
+      const btn = card.querySelector('.expand-toggle');
+      if (btn) {
+        btn.innerHTML = card.classList.contains('expanded')
+          ? '<span class="arrow">▼</span> Recolher análise'
+          : '<span class="arrow">▼</span> Ver análise completa';
+      }
+    }
+
+    function expandAll() {
+      const cards = document.querySelectorAll('.news-card');
+      const allExpanded = [...cards].every(c => c.classList.contains('expanded'));
+      cards.forEach(card => {
+        if (allExpanded) {
+          card.classList.remove('expanded');
+        } else {
+          card.classList.add('expanded');
+        }
+        const btn = card.querySelector('.expand-toggle');
+        if (btn) {
+          btn.innerHTML = card.classList.contains('expanded')
+            ? '<span class="arrow">▼</span> Recolher análise'
+            : '<span class="arrow">▼</span> Ver análise completa';
+        }
+      });
+    }
+
+    // ── Theme Toggle ──
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      const btn = document.querySelector('.btn-header');
+      btn.innerHTML = next === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Escuro';
+    }
+
+    // ── Sidebar Mobile ──
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('active');
+    }
+
+    function closeSidebarMobile() {
+      if (window.innerWidth <= 1024) {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').classList.remove('active');
+      }
+    }
+
+    // ── Filtering ──
+    let currentArea = 'all';
+    let currentVeiculo = 'all';
+    let currentSearch = '';
+
+    function applyFilters() {
+      const cards = document.querySelectorAll('.news-card');
+      const sections = document.querySelectorAll('.section-block');
+
+      cards.forEach(card => {
+        const v = card.getAttribute('data-veiculo') || '';
+        const a = (card.getAttribute('data-area') || '').toLowerCase();
+        const s = card.getAttribute('data-search') || '';
+
+        const matchArea = currentArea === 'all' || a.includes(currentArea.replace(/-/g, ' '));
+        const matchVeiculo = currentVeiculo === 'all' || v === currentVeiculo;
+        const matchSearch = !currentSearch || s.includes(currentSearch);
+
+        card.style.display = (matchArea && matchVeiculo && matchSearch) ? '' : 'none';
+      });
+
+      sections.forEach(sec => {
+        const visibleCards = sec.querySelectorAll('.news-card:not([style*="display: none"])');
+        sec.style.display = visibleCards.length > 0 ? '' : 'none';
+      });
+    }
+
+    // Toolbar area chips
+    document.querySelectorAll('#toolbarAreaFilter .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#toolbarAreaFilter .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentArea = chip.getAttribute('data-filter-area');
+        applyFilters();
+      });
+    });
+
+    // Sidebar veiculo filter
+    function filterByVeiculo(veiculo, el) {
+      currentVeiculo = veiculo;
+      document.querySelectorAll('#sidebarVeiculoFilter a').forEach(a => a.classList.remove('active'));
+      el.classList.add('active');
+      applyFilters();
+      closeSidebarMobile();
+    }
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+      currentSearch = e.target.value.toLowerCase().trim();
+      applyFilters();
+    });
+
+    // Sidebar active state on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          document.querySelectorAll('.sidebar-nav a').forEach(a => {
+            a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+          });
+        }
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('.section-block').forEach(sec => observer.observe(sec));
+  </script>
+
+</body>
+</html>
